@@ -1,0 +1,61 @@
+# Builds the Smart-TV apps (tv-apps/): the Android TV APK and the
+# Samsung Tizen widget folder/.wgt. Download them from the run's
+# "Artifacts" section.
+name: TV apps
+
+on:
+  push:
+    paths:
+      - 'tv-apps/**'
+      - 'static/data.js'
+      - 'static/quality.json'
+      - '.github/workflows/tv-apps.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build shared TV UI (www, Android assets, Tizen folder)
+        run: node tv-apps/build.mjs
+
+      - name: Smoke-test the TV UI in Chromium
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tv-apps/tests/ui-smoke.mjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build Android TV APK
+        working-directory: tv-apps/android-tv
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Collect outputs
+        run: |
+          mkdir -p out
+          cp tv-apps/android-tv/app/build/outputs/apk/release/*.apk out/MahvarehOnline-AndroidTV.apk
+          cp tv-apps/dist/MahvarehOnline-unsigned.wgt out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MahvarehOnline-AndroidTV-apk
+          path: out/MahvarehOnline-AndroidTV.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MahvarehOnline-Tizen
+          path: |
+            out/MahvarehOnline-unsigned.wgt
+            tv-apps/dist/tizen/

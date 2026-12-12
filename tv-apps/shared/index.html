@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ماهواره آنلاین</title>
+  <meta name="theme-color" content="#06080e">
+  <!-- ماهواره آنلاین — Smart TV app (Android TV + Samsung Tizen).
+       One UI for both platforms; js/platform.js adapts keys, exit and
+       playback to the device. data.js + hls.min.js + quality.json are
+       copied in from static/ by tv-apps/build.mjs (single source of
+       truth for the channel catalog). -->
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="glow-a"></div>
+    <div class="glow-b"></div>
+    <div class="orbit o1"><div class="spin"><i class="sat"></i></div></div>
+    <div class="orbit o2"><div class="spin"><i class="sat"></i></div></div>
+  </div>
+
+  <div class="splash" id="splash">
+    <img class="splash-logo" src="img/logo-512.png" alt="">
+    <div class="splash-title" id="splashTitle">ماهواره آنلاین</div>
+    <div class="splash-sub" id="splashSub">پخش زنده‌ی شبکه‌های ماهواره‌ای، بدون دیش</div>
+    <div class="splash-bar"><i></i></div>
+  </div>
+
+  <div class="app" id="app">
+    <nav class="rail" id="rail" data-scope="nav">
+      <div class="rail-brand"><img src="img/logo-160.png" alt=""><span id="railBrand">ماهواره آنلاین</span></div>
+      <div class="rail-items" id="railItems"></div>
+      <div class="rail-foot" id="railFoot"></div>
+    </nav>
+
+    <div class="topbar">
+      <div class="clock"><div class="clock-time ltr" id="clockTime">--:--</div><div class="clock-date" id="clockDate"></div></div>
+      <i class="net-dot" id="netDot"></i>
+    </div>
+
+    <main class="stage" id="stage">
+      <!-- HOME -->
+      <section class="view" id="view-home" data-scope="home">
+        <div class="hero" id="hero">
+          <div class="hero-bg"><div class="hero-tint" id="heroTint"></div><div class="hero-fade"></div></div>
+          <div class="hero-art" id="heroArt"></div>
+          <div class="hero-info" id="heroInfo">
+            <div class="hero-kicker" id="heroKicker"></div>
+            <div class="hero-title" id="heroTitle"></div>
+            <div class="hero-meta" id="heroMeta"></div>
+            <div class="hero-epg" id="heroEpg"></div>
+            <div class="hero-hint" id="heroHint"></div>
+          </div>
+        </div>
+        <div class="rails-vp"><div class="vs-track" id="homeRails" data-snap="rail"></div></div>
+      </section>
+
+      <!-- BROWSE (a feed / category / favorites / history) -->
+      <section class="view" id="view-browse" data-scope="browse">
+        <div class="page-head">
+          <div class="page-kicker" id="browseKicker"></div>
+          <div class="page-title" id="browseTitle"></div>
+          <div class="page-sub" id="browseSub"></div>
+        </div>
+        <div class="filters" id="browseFiltersVp" hidden><div class="hs-track" id="browseFilters"></div></div>
+        <div class="page-body" id="browseBody"><div class="grid-track vs-track" id="browseTrack"><div class="grid c6" id="browseGrid"></div></div></div>
+      </section>
+
+      <!-- COUNTRIES -->
+      <section class="view" id="view-countries" data-scope="countries">
+        <div class="page-head">
+          <div class="page-kicker" id="countriesKicker"></div>
+          <div class="page-title" id="countriesTitle"></div>
+          <div class="page-sub" id="countriesSub"></div>
+        </div>
+        <div class="page-body"><div class="grid-track vs-track" id="countriesTrack"><div class="grid c7" id="countriesGrid"></div></div></div>
+      </section>
+
+      <!-- SEARCH -->
+      <section class="view" id="view-search" data-scope="search">
+        <div class="page-head">
+          <div class="page-kicker" id="searchKicker"></div>
+          <div class="page-title" id="searchTitle"></div>
+        </div>
+        <div class="search-wrap">
+          <div class="kb-pane">
+            <div class="search-field"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><div class="q" id="searchQ"></div></div>
+            <div class="kb" id="kb"></div>
+            <div class="search-tip" id="searchTip"></div>
+          </div>
+          <div class="results-pane">
+            <div class="search-status" id="searchStatus"></div>
+            <div class="grid-track vs-track" id="searchTrack"><div class="grid c4" id="searchGrid"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings" data-scope="settings">
+        <div class="page-head">
+          <div class="page-kicker" id="settingsKicker"></div>
+          <div class="page-title" id="settingsTitle"></div>
+        </div>
+        <div class="settings-list" id="settingsList"></div>
+        <div class="about-card" id="aboutCard"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PLAYER -->
+  <div class="player" id="player" hidden>
+    <video id="video" playsinline preload="none"></video>
+    <div class="radio-stage" id="radioStage" hidden><div class="radio-disc" id="radioDisc"></div><div class="radio-name" id="radioName"></div></div>
+    <div class="spinner" id="spinner" hidden></div>
+    <div class="osd" id="osd">
+      <div class="osd-top"></div>
+      <div class="osd-bottom"></div>
+      <div class="osd-head">
+        <div class="osd-logo" id="osdLogo"></div>
+        <div class="osd-num ltr" id="osdNum"></div>
+        <div class="osd-titles">
+          <div class="osd-name" id="osdName"></div>
+          <div class="osd-meta" id="osdMeta"></div>
+        </div>
+        <div class="osd-clock ltr" id="osdClock"></div>
+      </div>
+      <div class="osd-panel">
+        <div class="osd-epg" id="osdEpg"></div>
+        <div class="osd-status" id="osdStatus"></div>
+        <div class="osd-ctrls" id="osdCtrls" data-scope="osd"></div>
+        <div class="osd-hint" id="osdHint"></div>
+      </div>
+    </div>
+    <div class="zap-banner" id="zapBanner"><span class="num ltr" id="zapNum"></span><span class="nm" id="zapName"></span></div>
+    <div class="num-entry ltr" id="numEntry" hidden></div>
+    <div class="err-card" id="errCard" hidden data-scope="err"></div>
+    <div class="zap-list" id="zapList">
+      <div class="zl-head"><div class="zl-title" id="zlTitle"></div><div class="zl-sub" id="zlSub"></div></div>
+      <div class="zl-rows" id="zlRows"></div>
+    </div>
+  </div>
+
+  <div class="dialog-wrap" id="dialogWrap" hidden><div class="dialog" id="dialog" data-scope="dialog"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="js/hls.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/epg.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -80,9 +80,12 @@ jobs:
 
           این نسخه با کلید آزمایشی (debug) امضا شده و برای نصب دستی است.
           NOTES
-          gh release create "$GITHUB_REF_NAME" \
+          # The release may already exist (created from the GitHub website,
+          # which is what pushed the tag): then only attach the files.
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "ماهواره آنلاین TV ${GITHUB_REF_NAME#tv-v}" --notes-file notes.md
+          fi
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
             out/MahvarehOnline-AndroidTV.apk \
-            out/MahvarehOnline-unsigned.wgt \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "ماهواره آنلاین TV ${GITHUB_REF_NAME#tv-v}" \
-            --notes-file notes.md
+            out/MahvarehOnline-unsigned.wgt
